@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseNet | Next-Gen Social Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & THEMES --- */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-accent: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #06b6d4; /* Vibrant Cyan */
+            --primary-hover: #0891b2;
+            --primary-light: #ecfeff;
+            --border-color: #e2e8f0;
+            --like-color: #f43f5e; /* Rose red */
+            --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0b0f19;
+            --bg-surface: #131c2e;
+            --bg-accent: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #22d3ee;
+            --primary-hover: #06b6d4;
+            --primary-light: #153046;
+            --border-color: #22314d;
+            --shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- BASE STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-fade {
+            animation: slideUp 0.35s ease forwards;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.85rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-accent);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+
+        /* --- CONTAINER GRID --- */
+        .container {
+            max-width: 1050px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* --- USER SIDEBAR --- */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .profile-card {
+            background-color: var(--bg-surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .profile-cover {
+            height: 95px;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            margin-top: -45px;
+            display: inline-block;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid var(--bg-surface);
+            object-fit: cover;
+        }
+
+        .profile-info {
+            padding: 1rem 1.5rem 1.5rem;
+        }
+
+        .profile-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.3px;
+        }
+
+        .profile-handle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .profile-bio {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 1.25rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-val {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- FEED ENGINE --- */
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .post-creator {
+            background-color: var(--bg-surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .creator-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .post-avatar-small {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .creator-input {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--bg-accent);
+            color: var(--text-main);
+            border-radius: 12px;
+            resize: none;
+            height: 85px;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .creator-input:focus {
+            border-color: var(--primary);
+            background-color: var(--bg-surface);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+        .creator-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 0.55rem 1.75rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* --- POST RENDERING STYLES --- */
+        .post {
+            background-color: var(--bg-surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .post-author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .author-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .post-time {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 0.1rem;
+        }
+
+        .btn-follow {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 0.4rem 1.1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .btn-follow.following {
+            background-color: var(--bg-accent);
+            color: var(--text-muted);
+        }
+
+        .post-content {
+            font-size: 0.95rem;
+            line-height: 1.55;
+            margin-bottom: 1.25rem;
+            white-space: pre-wrap;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 1.75rem;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.8rem 0;
+            margin-bottom: 1rem;
+        }
+
+        .action-btn {
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+        }
+
+        .action-btn.liked {
+            color: var(--like-color);
+            animation: pop 0.3s ease;
+        }
+
+        /* --- DYNAMIC COMMENTS --- */
+        .comments-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .comment-input-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 0.65rem 1.1rem;
+            background-color: var(--bg-accent);
+            color: var(--text-main);
+            border-radius: 25px;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+
+        .comment-input:focus {
+            background-color: var(--bg-surface);
+            border-color: var(--primary);
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.25rem;
+        }
+
+        .comment-item {
+            background-color: var(--bg-accent);
+            padding: 0.65rem 1rem;
+            border-radius: 14px;
+            font-size: 0.875rem;
+        }
+
+        .comment-user {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-right: 0.5rem;
+        }
+
+        /* --- RESPONSIVE ADAPTATION --- */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                margin: 1rem auto;
+            }
+            .navbar {
+                padding: 0.85rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="nav-logo">
+            <i class="fa-solid fa-bolt"></i> PulseNet
+        </a>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle Layout Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <aside class="sidebar">
+            <div class="profile-card">
+                <div class="profile-cover"></div>
+                <div class="profile-avatar-container">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="User Avatar" class="profile-avatar">
+                </div>
+                <div class="profile-info">
+                    <h3 class="profile-name">Alex Morgan</h3>
+                    <p class="profile-handle">@alexmorgan</p>
+                    <p class="profile-bio">Product Engineer & Creative Designer. Architecting pristine digital layouts with pure code architectures.</p>
+                    
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-val" id="followingCount">184</span>
+                            <span class="stat-label">Following</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-val" id="followersCount">1.2k</span>
+                            <span class="stat-label">Followers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="feed-container">
+            
+            <div class="post-creator">
+                <div class="creator-row">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Avatar" class="post-avatar-small">
+                    <textarea class="creator-input" id="postInput" placeholder="Share a pulse of your day..."></textarea>
+                </div>
+                <div class="creator-actions">
+                    <button class="btn-primary" id="submitPostBtn">Share Post</button>
+                </div>
+            </div>
+
+            <div id="feedPosts"></div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- DATA ARCHITECTURE ---
+        let pulseState = {
+            theme: 'light',
+            followers: 1248,
+            following: 184,
+            posts: [
+                {
+                    id: 1,
+                    author: "Elena Rostova",
+                    handle: "@elena_dev",
+                    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
+                    time: "1 hour ago",
+                    content: "Just finalized my production architecture build and deployed live to Netlify! Loving the pipeline automation speed. Live on the web in less than 30 seconds! ⚡🌍",
+                    likes: 42,
+                    likedByMe: false,
+                    isFollowing: false,
+                    comments: [
+                        { user: "Alex Morgan", text: "Incredible speed! Netlify deployments hit differently." }
+                    ]
+                },
+                {
+                    id: 2,
+                    author: "Devon Lane",
+                    handle: "@devon_lane",
+                    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200",
+                    time: "4 hours ago",
+                    content: "Clean code structure is not about writing fewer lines; it is about reducing the cognitive load required to understand it. Keep your variables descriptive and workflows modular.",
+                    likes: 89,
+                    likedByMe: true,
+                    isFollowing: true,
+                    comments: []
+                }
+            ]
+        };
+
+        // --- BROWSER LOCAL STORAGE ENGINE ---
+        function persistData() {
+            localStorage.setItem('pulsenet_core_data', JSON.stringify(pulseState));
+        }
+
+        function extractPersistedData() {
+            const data = localStorage.getItem('pulsenet_core_data');
+            if (data) {
+                pulseState = JSON.parse(data);
+            }
+        }
+
+        // --- DARK / LIGHT SWITCH INTERFACE ---
+        const themeBtn = document.getElementById('themeToggle');
+        
+        function applySystemTheme() {
+            document.documentElement.setAttribute('data-theme', pulseState.theme);
+            toggleThemeUI();
+        }
+
+        function toggleThemeUI() {
+            themeBtn.innerHTML = pulseState.theme === 'dark' 
+                ? '<i class="fa-solid fa-sun"></i>' 
+                : '<i class="fa-solid fa-moon"></i>';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            pulseState.theme = pulseState.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', pulseState.theme);
+            toggleThemeUI();
+            persistData();
+        });
+
+        // --- PROFILE RE-SETTER ---
+        function syncCounters() {
+            document.getElementById('followersCount').innerText = pulseState.followers.toLocaleString();
+            document.getElementById('followingCount').innerText = pulseState.following.toLocaleString();
+        }
+
+        // --- RENDERING PARSER ---
+        const targetFeed = document.getElementById('feedPosts');
+
+        function drawFeed() {
+            targetFeed.innerHTML = '';
+            
+            if(pulseState.posts.length === 0) {
+                targetFeed.innerHTML = `<div style="text-align:center; padding: 4rem; color: var(--text-muted); font-size: 0.95rem;">Your feed is empty. Start the engine by creating a post!</div>`;
+                return;
+            }
+
+            pulseState.posts.forEach(post => {
+                const element = document.createElement('article');
+                element.className = 'post animate-fade';
+                
+                let commentsSegment = '';
+                post.comments.forEach(c => {
+                    commentsSegment += `
+                        <div class="comment-item">
+                            <span class="comment-user">${c.user}</span>${c.text}
+                        </div>
+                    `;
+                });
+
+                element.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author-info">
+                            <img src="${post.avatar}" alt="${post.author}" class="post-avatar-small">
+                            <div>
+                                <div class="author-name">${post.author}</div>
+                                <div class="post-time">${post.time}</div>
+                            </div>
+                        </div>
+                        ${post.handle !== '@alexmorgan' ? `
+                            <button class="btn-follow ${post.isFollowing ? 'following' : ''}" onclick="toggleFollowHook(${post.id})">
+                                ${post.isFollowing ? 'Following' : 'Follow'}
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="post-content">${cleanInputXSS(post.content)}</div>
+                    
+                    <div class="post-actions">
+                        <button class="action-btn ${post.likedByMe ? 'liked' : ''}" onclick="toggleLikeHook(${post.id})">
+                            <i class="${post.likedByMe ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            <span>${post.likes}</span>
+                        </button>
+                        <button class="action-btn" onclick="triggerFocusComment(${post.id})">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>${post.comments.length}</span>
+                        </button>
+                    </div>
+
+                    <div class="comments-section">
+                        <div class="comment-input-row">
+                            <input type="text" class="comment-input" id="field-comm-${post.id}" placeholder="Write a response..." onkeydown="processCommentInput(event, ${post.id})">
+                        </div>
+                        <div class="comment-list">${commentsSegment}</div>
+                    </div>
+                `;
+                targetFeed.appendChild(element);
+            });
+        }
+
+        // --- PLATFORM ACTIONS ---
+
+        // Dispatch new Post
+        document.getElementById('submitPostBtn').addEventListener('click', () => {
+            const rawContent = document.getElementById('postInput').value.trim();
+            if(!rawContent) return;
+
+            const postObj = {
+                id: Date.now(),
+                author: "Alex Morgan",
+                handle: "@alexmorgan",
+                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
+                time: "Just now",
+                content: rawContent,
+                likes: 0,
+                likedByMe: false,
+                isFollowing: false,
+                comments: []
+            };
+
+            pulseState.posts.unshift(postObj);
+            document.getElementById('postInput').value = '';
+            persistData();
+            drawFeed();
+        });
+
+        // Like/Unlike Engine Hook
+        window.toggleLikeHook = function(id) {
+            const currentPost = pulseState.posts.find(p => p.id === id);
+            if (currentPost) {
+                if (currentPost.likedByMe) {
+                    currentPost.likes--;
+                    currentPost.likedByMe = false;
+                } else {
+                    currentPost.likes++;
+                    currentPost.likedByMe = true;
+                }
+                persistData();
+                drawFeed();
+            }
+        };
+
+        // Follow/Unfollow Engine Hook
+        window.toggleFollowHook = function(id) {
+            const matchingPost = pulseState.posts.find(p => p.id === id);
+            if (!matchingPost) return;
+
+            const userHandle = matchingPost.handle;
+            const updatedState = !matchingPost.isFollowing;
+
+            pulseState.posts.forEach(p => {
+                if(p.handle === userHandle) {
+                    p.isFollowing = updatedState;
+                }
+            });
+
+            if(updatedState) {
+                pulseState.following++;
+            } else {
+                pulseState.following--;
+            }
+
+            persistData();
+            syncCounters();
+            drawFeed();
+        };
+
+        window.triggerFocusComment = function(id) {
+            document.getElementById(`field-comm-${id}`).focus();
+        };
+
+        window.processCommentInput = function(event, id) {
+            if(event.key === 'Enter') {
+                const referenceField = document.getElementById(`field-comm-${id}`);
+                const commentText = referenceField.value.trim();
+                if(!commentText) return;
+
+                const corePost = pulseState.posts.find(p => p.id === id);
+                if(corePost) {
+                    corePost.comments.push({
+                        user: "Alex Morgan",
+                        text: commentText
+                    });
+                    referenceField.value = '';
+                    persistData();
+                    drawFeed();
+                }
+            }
+        };
+
+        // Safety Filter Utility
+        function cleanInputXSS(str) {
+            return str.replace(/[&<>'"]/g, 
+                char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char] || char)
+            );
+        }
+
+        // --- DEPLOY INITIALIZATION ---
+        extractPersistedData();
+        applySystemTheme();
+        syncCounters();
+        drawFeed();
+
+    </script>
+</body>
+</html>
